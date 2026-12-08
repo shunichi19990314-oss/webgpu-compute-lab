@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGPU Compute Lab — GPU compute in your browser</title>
+<meta name="description" content="Run real GPU compute shaders in your browser: a CPU-vs-GPU matrix multiply benchmark and GPU image filters. No server, no build step, no uploads.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>WebGPU Compute Lab</h1>
+  <p class="tagline">Real GPU compute shaders, running entirely in your browser. No server, no install, no uploads.</p>
+  <p id="adapter-info" class="adapter">Detecting WebGPU…</p>
+</header>
+
+<main>
+  <section>
+    <h2>Matrix Multiply Benchmark — CPU vs GPU</h2>
+    <p>
+      Multiplies two random n×n matrices on the CPU (JavaScript) and on the GPU
+      (a WebGPU compute shader, one thread per output element). Every GPU result
+      is verified against the CPU reference, so a wrong shader cannot hide behind a fast time.
+    </p>
+    <button id="run-bench">Run benchmark</button>
+    <table>
+      <thead>
+        <tr><th>Size</th><th>CPU</th><th>GPU (WebGPU)</th><th>Speedup</th><th>Verification</th></tr>
+      </thead>
+      <tbody id="bench-body">
+        <tr><td colspan="5">Press “Run benchmark” to compare.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>GPU Image Filters</h2>
+    <p>
+      Each filter is a WebGPU compute shader running over every pixel in parallel.
+      The test pattern is generated in code, so the demo works offline with zero downloads.
+      Upload your own image if you like — it never leaves this browser.
+    </p>
+    <div class="controls">
+      <button data-filter="0">Grayscale</button>
+      <button data-filter="1">Invert</button>
+      <button data-filter="2">Box blur</button>
+      <button data-filter="3">Sobel edge</button>
+      <button id="reset-image" class="secondary">Reset test pattern</button>
+      <label class="upload">Upload image
+        <input type="file" id="upload" accept="image/*" hidden>
+      </label>
+    </div>
+    <p id="filter-time" class="result"></p>
+    <canvas id="canvas" width="640" height="400"></canvas>
+    <p class="note">If WebGPU is unavailable, filters run on the CPU instead — same result, slower.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>WebGPU compute shaders</strong> (<code>shaders.js</code>, WGSL) do the heavy lifting: one thread per matrix element, one thread per pixel.</li>
+      <li><strong>CPU reference</strong> (<code>compute.js</code>) verifies every GPU result and serves as the fallback when no GPU is available.</li>
+      <li><strong>Zero dependencies, zero network.</strong> No CDN, no model download, no build step — open <code>index.html</code> and it runs (needs a secure context: <code>https</code> or <code>localhost</code>).</li>
+    </ul>
+    <p class="note">WebGPU is available in Chrome 113+ and Edge 113+ on Windows, macOS and ChromeOS, and is rolling out in Safari and Firefox. This page degrades gracefully to CPU mode everywhere else.</p>
+  </section>
+</main>
+
+<footer>
+  <p id="status">Loading…</p>
+  <p><a href="https://github.com/shunichi19990314-oss/webgpu-compute-lab">Source on GitHub</a> · MIT License</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
